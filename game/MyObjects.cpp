@@ -46,7 +46,7 @@ CLogging::CLogging(float x, float y, bool bRight, long time)
 	m_bRight = bRight;
 	m_bBlocked = false;
 	m_bGhostling = false;
-	Stand();
+	SetImage(m_bRight ? "stand_right" : "stand_left");
 }
 
 void CLogging::Walk(bool bRight, CGameObject *pPlatform)
@@ -69,25 +69,13 @@ void CLogging::Bounce(CGameObject *pWall)
 {
 	if (!m_bWalking || m_bBlocked) return;
 	if (pWall != NULL && Dot(pWall->GetPosition() - GetPosition(), GetVelocity()) < 0) return;
-	Walk(!m_bRight);
-}
-
-void CLogging::Stand(bool bRight)
-{
-	m_bRight = bRight;
-	Stand();
-}
-
-void CLogging::Stand()
-{
-	m_bWalking = false;
-	m_bGhostling = false;
-	SetImage(m_bRight ? "stand_right" : "stand_left");
-	SetVelocity(0, GetVelocity().Y());
+	Walk(!m_bRight, NULL);
 }
 
 void CLogging::Block()
 {
+	if (m_bBlocked)
+		return;
 	m_bBlocked = true;
 	m_bGhostling = false;
 	Set("blocked", 1);

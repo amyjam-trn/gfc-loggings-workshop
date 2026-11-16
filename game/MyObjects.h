@@ -22,11 +22,9 @@ class CLogging : public CGameObject
 	bool m_bWalking, m_bRight, m_bBlocked, m_bGhostling;
 public:
 	CLogging(float x, float y, bool bRight, long time);
-	void Walk(bool bRight, CGameObject *pPlatform = NULL);
-	void Walk(CGameObject *pPlatform = NULL);
-	void Bounce(CGameObject *pWall = NULL);
-	void Stand(bool bRight);
-	void Stand();
+	void Walk(bool bRight, CGameObject *pPlatform);
+	void Walk(CGameObject *pPlatform);
+	void Bounce(CGameObject *pWall);
 	void Block();
 	void Fall();
 	void Drop(CGameObject *pDropper);
