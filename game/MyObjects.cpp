@@ -46,13 +46,14 @@ CLogging::CLogging(float x, float y, bool bRight, long time)
 	m_bRight = bRight;
 	m_bBlocked = false;
 	m_bGhostling = false;
-	SetImage(m_bRight ? "stand_right" : "stand_left");
+	Stand();
 }
 
 void CLogging::Walk(bool bRight, CGameObject *pPlatform)
 {
 	if (IsDying()) return;
 	m_bWalking = true;
+	Set("walk", 1);
 	m_bRight = bRight;
 	if (!m_bGhostling) SetAnimation(bRight ? "walk_right" : "walk_left", 0, 2, 100, 0);
 	SetVelocity(bRight ? V : -V, 0);
@@ -69,13 +70,25 @@ void CLogging::Bounce(CGameObject *pWall)
 {
 	if (!m_bWalking || m_bBlocked) return;
 	if (pWall != NULL && Dot(pWall->GetPosition() - GetPosition(), GetVelocity()) < 0) return;
-	Walk(!m_bRight, NULL);
+	Walk(!m_bRight);
+}
+
+void CLogging::Stand(bool bRight)
+{
+	m_bRight = bRight;
+	Stand();
+}
+
+void CLogging::Stand()
+{
+	m_bWalking = false;
+	m_bGhostling = false;
+	SetImage(m_bRight ? "stand_right" : "stand_left");
+	SetVelocity(0, GetVelocity().Y());
 }
 
 void CLogging::Block()
 {
-	if (m_bBlocked)
-		return;
 	m_bBlocked = true;
 	m_bGhostling = false;
 	Set("blocked", 1);
@@ -87,6 +100,7 @@ void CLogging::Fall()
 {
 	if (IsDying()) return;
 	m_bWalking = false;
+	Set("walk", 0);
 	if (!m_bGhostling) SetImage("fall");
 	Accelerate(0, -10);
 }
@@ -94,8 +108,9 @@ void CLogging::Fall()
 void CLogging::Drop(CGameObject *pDropper)
 {
 	m_bWalking = false;
+	Set("walk", 0);
 	if (!m_bGhostling) SetImage("fall");
-	SetX(pDropper->GetX());
+	SetX(pDropper->GetX() + 20);
 	Accelerate(0, -10);
 	SetVelocity(0, GetVelocity().Y());
 }
@@ -143,12 +158,18 @@ void CLogging::Ghostling()
 
 void CLogging::Explode()
 {
-	if (!IsDying())
+	if (!IsDying() && !is("ghostling"))
 	{
 		SetVelocity(0, 0);
 		SetAnimation("explode", 16);
 		Die(2000);
 	}
+	else if (is("ghostling"))
+	{
+		m_bGhostling = false;
+		Set("ghostling", 0);
+	}
+
 }
 
 CPlatform::CPlatform(float x, float y, float l, long time)

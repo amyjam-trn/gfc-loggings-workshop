@@ -48,6 +48,21 @@ void CMyGame::OnUpdate()
 				if (pObstacle->is("switch"))
 					pLogging->Switch(pObstacle);
 
+				if ((pObstacle->is("platform") && (!(pLogging->is("blocked")))))
+					pLogging->Walk(pObstacle);
+
+				if ((((pObstacle->is("wall")) && !(pObstacle->is("penetrable"))) || (pObstacle->is("logging") && pObstacle->is("blocked"))) && (!pLogging->is("ghostling")))
+				{
+					if (pLogging->is("walk"))
+					{
+						pLogging->Bounce(pObstacle);
+					}
+					else
+					{
+						pLogging->Drop(pObstacle);
+					}
+				}
+
 				// HERE IS YOUR CODE TO COMPLETE
 				// pLogging is your logging
 				// pObstacle is the obstacle he encountered - platform, wall, or another logging
@@ -140,7 +155,7 @@ void CMyGame::OnStartLevel(Sint16 nLevel)
 	case 1:// build Level 1 sprites
 
 		// platforms
-		m_sprites.push_back(new CPlatform(400, 600, 3000, GetTime()));
+		m_sprites.push_back(new CPlatform(420, 600, 3000, GetTime()));
 		m_sprites.push_back(new CDropper(350, 600, 50, GetTime()));
 
 		m_sprites.push_back(new CPlatform(200, 400, 500, GetTime()));
@@ -179,6 +194,30 @@ void CMyGame::OnStartLevel(Sint16 nLevel)
 		break;
 
 	case 3:
+		m_sprites.push_back(new CPlatform(-1800, 600, 2100, GetTime()));
+		m_sprites.push_back(new CDropper(300, 600, 50, GetTime()));
+
+		m_sprites.push_back(new CPlatform(250, 400, 250, GetTime()));
+		m_sprites.push_back(new CWall(500, 400, GetTime()));
+
+		m_sprites.push_back(new CPlatform(500, 250, 400, GetTime()));
+
+		m_sprites.push_back(new CWall(800, 270, GetTime()));
+		m_sprites.push_back(new CSwitch(850, 270, m_sprites, GetTime()));
+		m_sprites.push_back(new CWall(500, 270, 0, GetTime()));
+
+		m_sprites.push_back(new CPlatform(450, 130, 300, GetTime()));
+		m_sprites.push_back(new CSink(600, 130, 5, GetTime()));
+		m_sprites.push_back(new CWall(450, 250, GetTime()));
+		m_sprites.push_back(new CWall(450, 130, GetTime()));
+
+		// loggings
+		for (int i = 0; i < 10; i++)
+			m_sprites.push_back(new CLogging(-1800 + (float)i * 200, 700, true, GetTime()));
+
+		break;
+
+	case 4:
 		m_bGameCompleted = true;
 		break;
 
@@ -267,7 +306,7 @@ void CMyGame::OnLButtonDown(Uint16 x, Uint16 y)
 
 
 	for (CGameObject* pSprite : m_sprites)
-		if (pSprite->is("logging") && pSprite->HitTest(x, y, 5) && !pSprite->IsDying())
+		if (!pSprite->is("ghostling") && pSprite->is("logging") && pSprite->HitTest(x, y, 5) && !pSprite->IsDying())
 		{
 			CLogging* pLogging = (CLogging*)pSprite;
 			switch (m_mode)
@@ -276,6 +315,18 @@ void CMyGame::OnLButtonDown(Uint16 x, Uint16 y)
 			case JUMP: pLogging->Jump(); break;
 			case GHOST: pLogging->Ghostling(); break;
 			case EXPLODE: pLogging->Explode(); break;
+			}
+			break;
+		}
+		else if (pSprite->is("ghostling") && pSprite->HitTest(x, y, 5) && !pSprite->IsDying())
+		{
+			CLogging* pLogging = (CLogging*)pSprite;
+			switch (m_mode)
+			{
+			case GHOST:
+				pLogging->Explode();
+				pLogging->Walk();
+				break;
 			}
 			break;
 		}
